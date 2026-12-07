@@ -39,15 +39,24 @@ export function formatNumber(n, sciMode, sigFigs = 3) {
   return rounded.toLocaleString("en-US", { maximumFractionDigits: 3 });
 }
 
+const SUPERSCRIPT_DIGITS = {
+  "⁰": "0", "¹": "1", "²": "2", "³": "3", "⁴": "4",
+  "⁵": "5", "⁶": "6", "⁷": "7", "⁸": "8", "⁹": "9",
+  "⁺": "+", "⁻": "-",
+};
+
 /**
  * Parse a user-entered answer. Accepts: plain "1200000", "1,200,000",
- * "1.2e6", "1.2 × 10^6", "1.2 x 10^6", "1.2*10^6". Sci forms work even
- * when sci mode is off.
+ * "1.2e6", "1.2 × 10^6", "1.2 x 10^6", "1.2*10^6", "1.2 × 10⁶" (the form
+ * the app itself displays), and an optional trailing "CFU/mL". Sci forms
+ * work even when sci mode is off.
  */
 export function parseAnswer(raw) {
   if (typeof raw !== "string") return NaN;
   let s = raw.trim();
   if (!s) return NaN;
+  s = s.replace(/\s*cfu\s*\/\s*ml\s*$/i, "");
+  s = s.replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻]/g, c => SUPERSCRIPT_DIGITS[c]);
   s = s.replace(/,/g, "").replace(/\s+/g, "");
   s = s.replace(/×10\^?/gi, "e").replace(/x10\^?/gi, "e").replace(/\*10\^?/gi, "e");
   s = s.replace(/E/g, "e");

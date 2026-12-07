@@ -44,23 +44,21 @@ Edit, save, reload — no build step.
 
 ## Themes
 
-Six themes ship out of the box. All meet WCAG 2.1 AA contrast; the two High Contrast themes meet AAA.
+Four themes ship out of the box, all built on the Chattanooga State palette (navy `#10305F`, royal blue `#0B57BE`, orange `#FE5000`). Light and Dark meet WCAG 2.1 AA contrast; the two High Contrast themes meet AAA.
 
-| Key | Mode | Notes |
-|---|---|---|
-| `light-default` | light | Chattanooga State light theme (navy, royal blue, orange), shared with MicroGrade. Shown as "Light" in the picker (default). |
-| `clean-slate` | light | Clinical white background, slate text, blue-teal accent. |
-| `hc-light` | light | Near-white background, near-black text, deep navy/burgundy. AAA. |
-| `lab-slate` | dark | Warm dark blue-gray paper, cream text, muted teal/coral. Paired with `light-default`. |
-| `midnight` | dark | Deep navy, soft sky text, electric teal/amber. Paired with `clean-slate`. |
-| `hc-dark` | dark | Pure black background, pure white text, bright brass focus. AAA. |
+| Key | Picker label | Mode | Notes |
+|---|---|---|---|
+| `light` | Light | light | Chattanooga State light theme, shared with MicroGrade. Default. |
+| `hc-light` | High Contrast | light | White background, black text, navy accents. AAA. |
+| `dark` | Dark | dark | Chattanooga State dark theme: deep navy paper, light text, lightened blue/orange accents. |
+| `hc-dark` | Dark High Contrast | dark | Black background, white text, light blue/orange accents. AAA. |
 
 Two controls live in the page toolbar:
 
-- **Theme** — a native `<select>` listing all six themes, grouped Light / Dark.
-- **Light/Dark toggle** — flips to the paired theme (light-default ↔ lab-slate, clean-slate ↔ midnight, hc-light ↔ hc-dark).
+- **Theme** — a native `<select>` listing the four themes.
+- **Light/Dark toggle** — flips to the paired theme and keeps the contrast level (light ↔ dark, hc-light ↔ hc-dark).
 
-Choices persist via `localStorage`. With no saved choice, the page follows the OS `prefers-color-scheme` setting and continues listening for mid-session changes until the student picks a theme manually.
+Choices persist via `localStorage`. With no saved choice, the page follows the OS `prefers-color-scheme` setting and continues listening for mid-session changes until the student picks a theme manually. Saved choices from the older six-theme version (`light-default`, `clean-slate`, `lab-slate`, `midnight`) map to `light` or `dark`.
 
 ## Features
 
@@ -80,9 +78,10 @@ Designed to meet federal accessibility guidelines for higher education (WCAG 2.1
 - High-contrast brass-yellow focus rings (3px outline, 2px offset) on every interactive element, with theme-specific focus colors that maintain ≥3:1 contrast against every theme background.
 - Minimum 44×44px touch targets on all buttons, toggles, and calculator keys (WCAG 2.5.5).
 - All body text meets ≥4.5:1 contrast on every theme. `hc-light` and `hc-dark` exceed 7:1 (WCAG AAA).
+- Text inputs, toggle tracks, and attempt dots have ≥3:1 boundaries (WCAG 1.4.11). Focus rings in the navy header band use a separate `--header-focus` color so they also reach 3:1.
 - `prefers-reduced-motion` support — animations disabled when the OS setting is on.
 - Color is never the sole signal (countable plates aren't visually highlighted; students must determine them from counts).
-- The theme controls use native `<select>` and `<button>` elements, fully keyboard-operable, with associated labels and `aria-pressed`.
+- The theme controls use native `<select>` and `<button>` elements, fully keyboard-operable, with associated labels. The light/dark button's accessible name ("Switch to dark mode") contains its visible text (WCAG 2.5.3).
 
 ## Architecture
 
@@ -94,7 +93,7 @@ serialdilution/
 ├── LICENSE
 ├── styles/
 │   ├── tokens.css         non-color design tokens
-│   ├── themes.css         6 theme variants — color tokens only
+│   ├── themes.css         4 themes — color tokens only
 │   ├── base.css           resets, body, skip link, focus, reduced motion
 │   ├── header.css         site header + toolbar + theme controls
 │   ├── layout.css         main grid + .card + problem statement

@@ -11,7 +11,7 @@ import { checkAnswer } from "./answer.js";
 import { renderSolution } from "./solution.js";
 import { renderEquation, clearEquation } from "./equation.js";
 import { renderCalculator, clearCalculator } from "./calculator.js";
-import { initTheme, setTheme, toggleMode, THEMES, getCurrentTheme } from "./theme.js";
+import { initTheme, setTheme, toggleMode, THEMES } from "./theme.js";
 
 function applyBranding() {
   if (config.appTitle && config.appTitle !== "Serial Dilution Practice") {
@@ -35,29 +35,25 @@ function buildThemeSelect() {
   const select = document.getElementById("themeSelect");
   if (!select) return;
 
-  const lightGroup = document.createElement("optgroup");
-  lightGroup.label = "Light";
-  const darkGroup = document.createElement("optgroup");
-  darkGroup.label = "Dark";
-
   for (const t of THEMES) {
     const opt = document.createElement("option");
     opt.value = t.key;
     opt.textContent = t.label;
-    (t.mode === "dark" ? darkGroup : lightGroup).appendChild(opt);
+    select.appendChild(opt);
   }
-  select.appendChild(lightGroup);
-  select.appendChild(darkGroup);
 }
 
-function syncToolbarToTheme({ theme }) {
+function syncToolbarToTheme({ theme, mode }) {
   const select = document.getElementById("themeSelect");
   if (select && select.value !== theme) select.value = theme;
 
+  // The button names the action ("Dark" while in light mode). The
+  // accessible name contains the visible word (WCAG 2.5.3 Label in Name).
   const toggleBtn = document.getElementById("modeToggleBtn");
   if (toggleBtn) {
-    const isDark = document.documentElement.getAttribute("data-color-mode") === "dark";
-    toggleBtn.setAttribute("aria-pressed", isDark ? "true" : "false");
+    const target = mode === "dark" ? "Light" : "Dark";
+    toggleBtn.querySelector(".label-text").textContent = target;
+    toggleBtn.setAttribute("aria-label", `Switch to ${target.toLowerCase()} mode`);
   }
 }
 
@@ -66,7 +62,7 @@ function init() {
   buildThemeSelect();
 
   const initial = initTheme(syncToolbarToTheme);
-  syncToolbarToTheme({ theme: initial.theme });
+  syncToolbarToTheme(initial);
 
   state.sciMode = loadSciMode();
 
@@ -127,7 +123,6 @@ function init() {
   // Theme selector
   const themeSelect = document.getElementById("themeSelect");
   if (themeSelect) {
-    themeSelect.value = getCurrentTheme();
     themeSelect.addEventListener("change", () => {
       setTheme(themeSelect.value);
     });

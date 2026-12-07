@@ -43,6 +43,8 @@ export function renderTubes(problem) {
     const ariaLabel = i === 0
       ? "Tube 1, original undiluted sample"
       : `Tube ${i + 1}, contains ${formatVol(problem.stepVolumes[i - 1].diluent)} ${problem.stepVolumes[i - 1].unit} diluent before transfer`;
+    // aria-label needs a role; screen readers ignore it on a plain <div>.
+    cell.setAttribute("role", "group");
     cell.setAttribute("aria-label", ariaLabel);
 
     cell.innerHTML = `
@@ -59,6 +61,8 @@ export function renderTubes(problem) {
       const sv = problem.stepVolumes[i];
       const arrowCell = document.createElement("div");
       arrowCell.className = "arrow-cell";
+      // Its visible content is aria-hidden, so it is one image with a label.
+      arrowCell.setAttribute("role", "img");
       arrowCell.setAttribute(
         "aria-label",
         `${formatVol(sv.transfer)} ${sv.unit} transferred from tube ${i + 1} to tube ${i + 2}`,
@@ -101,11 +105,14 @@ export function renderPlates(problem) {
     const count = problem.counts[i];
     const vol = problem.plateVolumes[i];
     const countLabel = `${count.toLocaleString("en-US")} colonies`;
-    const ariaLabel = `Plate from Tube ${i + 2}: ${count} colonies on ${vol} mL plated.`;
+    // The visible text gives the count and volume; the group name adds
+    // which tube the plate came from (shown only by layout).
+    cell.setAttribute("role", "group");
+    cell.setAttribute("aria-label", `Plate from Tube ${i + 2}`);
 
     cell.innerHTML = `
       ${plateSVG(count, i)}
-      <div class="plate-info" aria-label="${ariaLabel}">
+      <div class="plate-info">
         <strong>${countLabel}</strong>
         <span class="vol">${vol} mL plated</span>
       </div>

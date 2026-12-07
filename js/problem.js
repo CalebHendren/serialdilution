@@ -8,9 +8,29 @@
 
 import { config, MIN_COUNTABLE, MAX_COUNTABLE } from "./config.js";
 import { pickWeighted, pickRandom, randInt } from "./utils.js";
-import { roundToSigFigs } from "./format.js";
 
-export function generateProblem(depth = 0) {
+const MAX_TRIES = 500;
+
+/**
+ * Return a problem with exactly one countable plate. Candidates that fail
+ * are discarded. With the default config almost every candidate passes;
+ * the try limit only guards against an instructor config that can never
+ * produce a valid problem (then the last candidate is used).
+ */
+export function generateProblem() {
+  let p;
+  for (let i = 0; i < MAX_TRIES; i++) {
+    p = generateCandidate();
+    if (p.valid) break;
+  }
+  if (!p.valid) {
+    console.warn("generateProblem: no valid problem found; check config.js pools.");
+  }
+  delete p.valid;
+  return p;
+}
+
+function generateCandidate() {
   const cleanLog = Math.random() < config.cleanLogProbability;
   const stepFactors = [];
   const stepLabels = [];
@@ -43,9 +63,16 @@ export function generateProblem(depth = 0) {
   const plateVolumes = [sharedVolume, sharedVolume, sharedVolume];
   const countableCount = randInt(MIN_COUNTABLE, MAX_COUNTABLE);
 
+  // Derive the answer from the integer colony count on the countable
+  // plate. Do NOT round it here: the counts below are computed from this
+  // value, and the student computes the answer from those counts. A
+  // value rounded first can give a count that leads back to a different
+  // 3-sig-fig answer (e.g. 19,700 in feedback vs 19,800 in the solution).
+  // toPrecision(12) only removes float noise.
   const cVol = plateVolumes[countableTubeIdx - 1];
-  let originalCfuPerMl = countableCount / (cumulative[countableTubeIdx] * cVol);
-  originalCfuPerMl = parseFloat(roundToSigFigs(originalCfuPerMl, 3).toPrecision(12));
+  const originalCfuPerMl = parseFloat(
+    (countableCount / (cumulative[countableTubeIdx] * cVol)).toPrecision(12),
+  );
 
   const computeCount = (tubeIdx, vol) =>
     originalCfuPerMl * cumulative[tubeIdx] * vol;
@@ -61,10 +88,8 @@ export function generateProblem(depth = 0) {
     .map((c, i) => (c >= MIN_COUNTABLE && c <= MAX_COUNTABLE) ? i : -1)
     .filter(i => i !== -1);
 
-  if (countablePlateIndices.length !== 1 ||
-      countablePlateIndices[0] !== countableTubeIdx - 1) {
-    if (depth < 50) return generateProblem(depth + 1);
-  }
+  const valid = countablePlateIndices.length === 1 &&
+    countablePlateIndices[0] === countableTubeIdx - 1;
 
   const stepUnit = pickWeighted(config.unitPool).value;
   const stepVolumes = stepLabels.map(lbl => {
@@ -84,5 +109,6 @@ export function generateProblem(depth = 0) {
     counts,
     solutionPlateIdx,
     originalCfuPerMl,
+    valid,
   };
 }

@@ -71,13 +71,15 @@ export function checkAnswer() {
 function finishUI() {
   document.getElementById("submitBtn").disabled = true;
   document.getElementById("answerInput").disabled = true;
-  // Scroll the solution into view (respects reduced motion).
+  // Scroll the solution into view. An explicit `behavior: "smooth"`
+  // overrides the CSS reduced-motion rule, so check the media query here.
   // Scroll the container itself rather than its first child: template
   // literals start with whitespace, so `firstChild` would be a text node.
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   setTimeout(() => {
     const sol = document.getElementById("solutionContainer");
     if (sol && sol.children.length > 0) {
-      sol.scrollIntoView({ behavior: "smooth", block: "start" });
+      sol.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
     }
   }, 100);
 }

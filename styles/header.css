@@ -126,7 +126,7 @@ h1 em {
 .toggle-track {
   width: 32px;
   height: 18px;
-  background: var(--paper-3);
+  background: var(--rule-strong);
   border-radius: 999px;
   position: relative;
   transition: background 0.15s ease;
@@ -220,5 +220,10 @@ h1 em {
 /* Show the icon matching the *current* resolved mode. */
 :root[data-color-mode="light"] .mode-toggle .icon-dark { display: none; }
 :root[data-color-mode="dark"]  .mode-toggle .icon-light { display: none; }
-:root[data-color-mode="light"] .mode-toggle .label-text::before { content: "Dark"; }
-:root[data-color-mode="dark"]  .mode-toggle .label-text::before { content: "Light"; }
+
+/* Focus rings inside the header sit on the header band, not on --paper,
+   so they use --header-focus (≥3:1 against --header-bg). */
+.site-header :focus-visible,
+.site-header .toggle input:focus-visible + .toggle-track {
+  outline-color: var(--header-focus, var(--focus));
+}

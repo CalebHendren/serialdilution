@@ -8,9 +8,11 @@
  * to the in-app defaults (see js/config.js), so it's safe to remove keys
  * you don't care about.
  *
- * The full set of theme keys is:
- *   Light  →  "light-default", "clean-slate", "hc-light"
- *   Dark   →  "lab-slate", "midnight",    "hc-dark"
+ * The theme keys are:
+ *   "light"     Light (Chattanooga State)
+ *   "hc-light"  High Contrast
+ *   "dark"      Dark (Chattanooga State)
+ *   "hc-dark"   Dark High Contrast
  * "hc-light" and "hc-dark" meet WCAG 2.1 AAA contrast.
  */
 export default {
@@ -93,8 +95,10 @@ export default {
   // Appearance defaults
   // ============================================================
   // First-load theme if the student has not picked one yet.
-  // One of: light-default, clean-slate, hc-light, lab-slate, midnight, hc-dark
-  defaultTheme: "light-default",
+  // One of: light, hc-light, dark, hc-dark. With defaultColorMode
+  // "system", a dark OS gets the dark partner of this theme
+  // (light → dark, hc-light → hc-dark).
+  defaultTheme: "light",
 
   // First-load color mode: "light", "dark", or "system".
   // "system" follows the student's OS preference.

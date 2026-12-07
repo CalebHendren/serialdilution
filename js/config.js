@@ -52,7 +52,7 @@ const DEFAULTS = {
     },
   },
 
-  defaultTheme: "light-default",
+  defaultTheme: "light",
   defaultColorMode: "system",
   showCalculatorOnDesktop: true,
 };
