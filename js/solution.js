@@ -112,8 +112,8 @@ export function renderSolution(problem) {
   const reciprocal = tubeTotals.den / tubeTotals.num;
   const reciprocalLabel = formatPlainNumber(reciprocal, sci);
 
-  const result = (colonies * reciprocal) / vol;
-  const displayResult = roundToSigFigs(result, 3);
+  // Same value the answer check and feedback use, so they always agree.
+  const displayResult = roundToSigFigs(problem.originalCfuPerMl, 3);
   const fmt = (n) => formatNumber(n, sci);
   const volLabel = `${vol} mL`;
 

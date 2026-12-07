@@ -1,24 +1,33 @@
 /* ============================================================
    Themes — color tokens only
    ============================================================
-   Each theme is selected by [data-theme="..."] on <html>.
-   The light/dark switch is independent and lives on
-   <html data-color-mode="light|dark"> for use by `color-scheme`
-   so browser-native widgets (scrollbars, form controls) match.
+   Four themes, selected by [data-theme="..."] on <html>:
 
-   Contrast guarantees:
-     - All themes: ≥ 4.5:1 for normal body text on --paper
-                   ≥ 3:1   for large text and UI components
-     - hc-light / hc-dark: ≥ 7:1 normal text (WCAG AAA)
-*/
+     light     Chattanooga State light (default)
+     dark      Chattanooga State dark
+     hc-light  High contrast light (WCAG AAA)
+     hc-dark   High contrast dark  (WCAG AAA)
 
-/* Default theme so the page paints sensibly even before JS runs.
-   "light-default" is the Chattanooga State light theme, shared with MicroGrade:
-   navy #10305F, royal blue #0B57BE, orange #FE5000. Orange fails AA as small
-   text, so text-sized uses are the darker #C63F00. The --header-* variables
-   are optional; themes that leave them unset keep the plain ruled header. */
+   All four use the Chattanooga State palette:
+     navy #10305F, royal blue #0B57BE, orange #FE5000.
+   Orange fails AA as small text on light paper, so text-sized orange on
+   light themes uses the darker #C63F00; dark themes use lighter tints.
+
+   The resolved mode (light | dark) is on <html data-color-mode="...">
+   and drives `color-scheme` so native widgets (scrollbars, form
+   controls) match.
+
+   Contrast guarantees (checked for every theme):
+     - light / dark:       ≥ 4.5:1 body text, ≥ 3:1 UI components
+     - hc-light / hc-dark: ≥ 7:1 body text (WCAG AAA)
+
+   Keep the theme keys in step with js/theme.js and the pre-paint
+   script in index.html. */
+
+/* ----- Light (Chattanooga State) -----
+   Also the :root default, so the page paints correctly before JS runs. */
 :root,
-:root[data-theme="light-default"] {
+:root[data-theme="light"] {
   --paper:        #f4f6f9;
   --paper-2:      #edf1f6;
   --paper-3:      #e2e8f0;
@@ -30,7 +39,9 @@
   --ink-muted:    #4a5563;
   --rule:         #c7d0dc;
   --rule-soft:    #dbe2eb;
+  --rule-strong:  #6b7787;
 
+  /* "teal" is the primary-accent token name; here it is royal blue. */
   --teal:         #0b57be;
   --teal-deep:    #10305f;
   --teal-soft:    #d6e2f5;
@@ -50,6 +61,19 @@
   --feedback-warning-text: #9a3000;
   --input-bg:              #ffffff;
   --input-bg-focus:        #f4f8ff;
+
+  --glow-1: rgba(11, 87, 190, 0.05);
+  --glow-2: rgba(254, 80, 0, 0.04);
+  --glow-3: transparent;
+
+  --header-bg:      #10305f;
+  --header-border:  4px solid #fe5000;
+  --header-rule:    rgba(255, 255, 255, 0.35);
+  --header-eyebrow: #ffc9b0;
+  --header-title:   #ffffff;
+  --header-em:      #9ec5ff;
+  --header-sub:     #d6e0f0;
+  --header-focus:   #ff9a5c;
 
   /* SVG — tube glass + shadows */
   --tube-glass-fill:        rgba(255, 255, 255, 0.7);
@@ -75,11 +99,45 @@
   --dish-shadow:      rgba(16, 48, 95, 0.18);
 }
 
-/* Header band and background tints. Scoped to the explicit attribute (not the
-   bare :root default above) so other themes keep the plain ruled header. */
-:root[data-theme="light-default"] {
-  --glow-1: rgba(11, 87, 190, 0.05);
-  --glow-2: rgba(254, 80, 0, 0.04);
+/* ----- Dark (Chattanooga State) -----
+   Deep navy paper. The header band keeps the brand navy + orange rule.
+   Royal blue and orange are lightened so they read on dark paper. */
+:root[data-theme="dark"] {
+  --paper:        #0b1626;
+  --paper-2:      #111f33;
+  --paper-3:      #1a2a42;
+  --paper-grid-line: rgba(110, 168, 255, 0.04);
+  --overlay-bg:   rgba(17, 31, 51, 0.72);
+
+  --ink:          #eef2f8;
+  --ink-soft:     #c5d0e0;
+  --ink-muted:    #a3b1c6;
+  --rule:         #2c3e5a;
+  --rule-soft:    #1f3048;
+  --rule-strong:  #7d8da5;
+
+  --teal:         #6ea8ff;
+  --teal-deep:    #a8c8ff;
+  --teal-soft:    #1d3a66;
+  --teal-tint:    #12284a;
+
+  --oxblood:      #ff8a93;
+  --oxblood-soft: #3a1820;
+  --moss:         #6fd39a;
+  --moss-soft:    #123222;
+  --amber:        #ff8c4d;
+  --amber-soft:   #3a2214;
+
+  --focus:        #ff7a33;
+
+  --feedback-success-text: #b8f0cf;
+  --feedback-error-text:   #ffc4c9;
+  --feedback-warning-text: #ffd0b3;
+  --input-bg:              #111f33;
+  --input-bg-focus:        #16294a;
+
+  --glow-1: rgba(11, 87, 190, 0.10);
+  --glow-2: rgba(254, 80, 0, 0.05);
   --glow-3: transparent;
 
   --header-bg:      #10305f;
@@ -89,96 +147,76 @@
   --header-title:   #ffffff;
   --header-em:      #9ec5ff;
   --header-sub:     #d6e0f0;
+  --header-focus:   #ff9a5c;
+
+  --tube-glass-fill:        rgba(110, 140, 190, 0.25);
+  --tube-glass-stroke:      #7d8da5;
+  --tube-glass-highlight:   rgba(200, 220, 255, 0.25);
+  --tube-shadow:            rgba(0, 0, 0, 0.45);
+  --tube-rim-shadow:        rgba(0, 0, 0, 0.35);
+
+  --tube-color-1: rgb(226, 92, 104);
+  --tube-color-2: rgb(236, 134, 146);
+  --tube-color-3: rgb(242, 172, 182);
+  --tube-color-4: rgb(248, 208, 216);
+
+  --colony-fill:      #f3e8d0;
+  --colony-stroke:    #8a7c5e;
+  --agar-grad-1:      #6a5d3e;
+  --agar-grad-2:      #4a3f24;
+  --plate-wall-fill:  rgba(110, 140, 190, 0.22);
+  --plate-wall-stroke:#7d8da5;
+  --agar-shine:       rgba(255, 240, 200, 0.15);
+  --dish-shadow:      rgba(0, 0, 0, 0.5);
 }
 
-/* ----- Light: Clean Slate ----- */
-:root[data-theme="clean-slate"] {
-  --paper:        #fafafc;
-  --paper-2:      #f0f1f5;
-  --paper-3:      #e3e6ed;
-  --paper-grid-line: rgba(30, 111, 140, 0.05);
-  --overlay-bg:   rgba(255, 255, 255, 0.7);
-
-  --ink:          #1a1f2e;
-  --ink-soft:     #3a4257;
-  --ink-muted:    #54607a;
-  --rule:         #c9cfd9;
-  --rule-soft:    #dde1ea;
-
-  --teal:         #1e6f8c;
-  --teal-deep:    #0f4a63;
-  --teal-soft:    #d6e8ef;
-  --teal-tint:    #ecf3f7;
-
-  --oxblood:      #a02236;
-  --oxblood-soft: #f4dde1;
-  --moss:         #2f5d3a;
-  --moss-soft:    #d8e5d4;
-  --amber:        #a16b13;
-  --amber-soft:   #f0dfb8;
-
-  --focus:        #c08000;
-
-  --feedback-success-text: #21442a;
-  --feedback-error-text:   #6f1925;
-  --feedback-warning-text: #6b430f;
-  --input-bg:              #ffffff;
-  --input-bg-focus:        #f9fcff;
-
-  --tube-glass-fill:        rgba(255, 255, 255, 0.7);
-  --tube-glass-stroke:      #3a4257;
-  --tube-glass-highlight:   rgba(255, 255, 255, 0.8);
-  --tube-shadow:            rgba(0, 0, 0, 0.08);
-  --tube-rim-shadow:        rgba(0, 0, 0, 0.06);
-
-  --tube-color-1: rgb(160, 34, 54);
-  --tube-color-2: rgb(192, 90, 104);
-  --tube-color-3: rgb(220, 148, 158);
-  --tube-color-4: rgb(240, 200, 208);
-
-  --colony-fill:      #f5efe0;
-  --colony-stroke:    #a09376;
-  --agar-grad-1:      #e6d9b8;
-  --agar-grad-2:      #b8a684;
-  --plate-wall-fill:  rgba(255, 255, 255, 0.55);
-  --plate-wall-stroke:#3a4257;
-  --agar-shine:       rgba(255, 255, 255, 0.5);
-  --dish-shadow:      rgba(0, 0, 0, 0.15);
-}
-
-/* ----- Light: High Contrast (AAA) ----- */
+/* ----- High Contrast Light (AAA) ----- */
 :root[data-theme="hc-light"] {
   --paper:        #ffffff;
   --paper-2:      #f5f5f5;
-  --paper-3:      #e0e0e0;
+  --paper-3:      #e6e6e6;
   --paper-grid-line: rgba(0, 0, 0, 0.04);
-  --overlay-bg:   rgba(255, 255, 255, 0.9);
+  --overlay-bg:   rgba(255, 255, 255, 0.92);
 
   --ink:          #000000;
   --ink-soft:     #1a1a1a;
-  --ink-muted:    #3a3a3a;
-  --rule:         #707070;
-  --rule-soft:    #909090;
+  --ink-muted:    #333333;
+  --rule:         #595959;
+  --rule-soft:    #8a8a8a;
+  --rule-strong:  #000000;
 
-  --teal:         #00474a;
-  --teal-deep:    #002a2c;
-  --teal-soft:    #d0e6e7;
-  --teal-tint:    #e8f3f4;
+  --teal:         #0a3d8f;
+  --teal-deep:    #10305f;
+  --teal-soft:    #c9d8f0;
+  --teal-tint:    #edf2fb;
 
   --oxblood:      #8a0010;
   --oxblood-soft: #fbdcde;
-  --moss:         #1f4d20;
+  --moss:         #0f4d1f;
   --moss-soft:    #d5e7d6;
-  --amber:        #6a4302;
-  --amber-soft:   #f5e5c2;
+  --amber:        #8a2c00;
+  --amber-soft:   #fde4d8;
 
-  --focus:        #a06800;
+  --focus:        #c63f00;
 
-  --feedback-success-text: #0d3210;
+  --feedback-success-text: #0a3214;
   --feedback-error-text:   #560008;
-  --feedback-warning-text: #3a2400;
+  --feedback-warning-text: #5c1d00;
   --input-bg:              #ffffff;
   --input-bg-focus:        #ffffff;
+
+  --glow-1: transparent;
+  --glow-2: transparent;
+  --glow-3: transparent;
+
+  --header-bg:      #10305f;
+  --header-border:  4px solid #fe5000;
+  --header-rule:    #ffffff;
+  --header-eyebrow: #ffd9c7;
+  --header-title:   #ffffff;
+  --header-em:      #c4dcff;
+  --header-sub:     #ffffff;
+  --header-focus:   #ffb38a;
 
   --tube-glass-fill:        rgba(255, 255, 255, 0.7);
   --tube-glass-stroke:      #000000;
@@ -201,149 +239,53 @@
   --dish-shadow:      rgba(0, 0, 0, 0.25);
 }
 
-/* ----- Dark: Lab Slate ----- */
-:root[data-theme="lab-slate"] {
-  --paper:        #1d2530;
-  --paper-2:      #232d3a;
-  --paper-3:      #2c3744;
-  --paper-grid-line: rgba(92, 191, 182, 0.04);
-  --overlay-bg:   rgba(29, 37, 48, 0.7);
-
-  --ink:          #f0e7d6;
-  --ink-soft:     #c4b69a;
-  --ink-muted:    #a89a82;
-  --rule:         #3d4856;
-  --rule-soft:    #2c3744;
-
-  --teal:         #5cbfb6;
-  --teal-deep:    #84d4cc;
-  --teal-soft:    #234744;
-  --teal-tint:    #1c3835;
-
-  --oxblood:      #e08291;
-  --oxblood-soft: #3a1f24;
-  --moss:         #8cb275;
-  --moss-soft:    #233019;
-  --amber:        #e6b85c;
-  --amber-soft:   #3a2c14;
-
-  --focus:        #f0c044;
-
-  --feedback-success-text: #c5e0a8;
-  --feedback-error-text:   #f2b2bf;
-  --feedback-warning-text: #f3d287;
-  --input-bg:              var(--paper-2);
-  --input-bg-focus:        #2a3340;
-
-  --tube-glass-fill:        rgba(80, 100, 120, 0.4);
-  --tube-glass-stroke:      #6a7a8d;
-  --tube-glass-highlight:   rgba(200, 220, 240, 0.25);
-  --tube-shadow:            rgba(0, 0, 0, 0.4);
-  --tube-rim-shadow:        rgba(0, 0, 0, 0.3);
-
-  --tube-color-1: rgb(220, 100, 115);
-  --tube-color-2: rgb(232, 140, 155);
-  --tube-color-3: rgb(238, 175, 188);
-  --tube-color-4: rgb(244, 210, 220);
-
-  --colony-fill:      #f3e8d0;
-  --colony-stroke:    #8a7c5e;
-  --agar-grad-1:      #6a5d3e;
-  --agar-grad-2:      #4a3f24;
-  --plate-wall-fill:  rgba(80, 100, 120, 0.3);
-  --plate-wall-stroke:#6a7a8d;
-  --agar-shine:       rgba(255, 240, 200, 0.15);
-  --dish-shadow:      rgba(0, 0, 0, 0.5);
-}
-
-/* ----- Dark: Midnight ----- */
-:root[data-theme="midnight"] {
-  --paper:        #0e1626;
-  --paper-2:      #15203a;
-  --paper-3:      #1c294a;
-  --paper-grid-line: rgba(74, 224, 208, 0.04);
-  --overlay-bg:   rgba(14, 22, 38, 0.75);
-
-  --ink:          #d8e3f7;
-  --ink-soft:     #a0b0d0;
-  --ink-muted:    #8090a8;
-  --rule:         #2a3b5c;
-  --rule-soft:    #1f2e4a;
-
-  --teal:         #4ae0d0;
-  --teal-deep:    #80f0e2;
-  --teal-soft:    #154844;
-  --teal-tint:    #0e2e2c;
-
-  --oxblood:      #f06b80;
-  --oxblood-soft: #3a1620;
-  --moss:         #80dc7a;
-  --moss-soft:    #163218;
-  --amber:        #f4c050;
-  --amber-soft:   #3a2810;
-
-  --focus:        #ffd95c;
-
-  --feedback-success-text: #c0eebc;
-  --feedback-error-text:   #f8a8b5;
-  --feedback-warning-text: #f6d883;
-  --input-bg:              var(--paper-2);
-  --input-bg-focus:        #1a2640;
-
-  --tube-glass-fill:        rgba(60, 100, 160, 0.3);
-  --tube-glass-stroke:      #6a85b5;
-  --tube-glass-highlight:   rgba(180, 210, 255, 0.25);
-  --tube-shadow:            rgba(0, 0, 0, 0.5);
-  --tube-rim-shadow:        rgba(0, 0, 0, 0.4);
-
-  --tube-color-1: rgb(240, 107, 128);
-  --tube-color-2: rgb(245, 145, 160);
-  --tube-color-3: rgb(248, 180, 192);
-  --tube-color-4: rgb(250, 210, 220);
-
-  --colony-fill:      #e8f0ff;
-  --colony-stroke:    #7585a0;
-  --agar-grad-1:      #4a5878;
-  --agar-grad-2:      #2a3550;
-  --plate-wall-fill:  rgba(60, 100, 160, 0.25);
-  --plate-wall-stroke:#6a85b5;
-  --agar-shine:       rgba(180, 200, 240, 0.2);
-  --dish-shadow:      rgba(0, 0, 0, 0.6);
-}
-
-/* ----- Dark: High Contrast (AAA) ----- */
+/* ----- High Contrast Dark (AAA) ----- */
 :root[data-theme="hc-dark"] {
   --paper:        #000000;
   --paper-2:      #0a0a0a;
   --paper-3:      #1a1a1a;
-  --paper-grid-line: rgba(94, 224, 208, 0.06);
-  --overlay-bg:   rgba(0, 0, 0, 0.85);
+  --paper-grid-line: rgba(255, 255, 255, 0.05);
+  --overlay-bg:   rgba(0, 0, 0, 0.9);
 
   --ink:          #ffffff;
   --ink-soft:     #f0f0f0;
   --ink-muted:    #d0d0d0;
   --rule:         #b0b0b0;
   --rule-soft:    #707070;
+  --rule-strong:  #ffffff;
 
-  --teal:         #5ee0d0;
-  --teal-deep:    #a0f0e0;
-  --teal-soft:    #1a4040;
-  --teal-tint:    #0a2828;
+  --teal:         #8cc4ff;
+  --teal-deep:    #c8e1ff;
+  --teal-soft:    #12305a;
+  --teal-tint:    #061a33;
 
-  --oxblood:      #ff8090;
+  --oxblood:      #ff8f9a;
   --oxblood-soft: #400a14;
-  --moss:         #80e070;
-  --moss-soft:    #0a2a0a;
-  --amber:        #ffd060;
-  --amber-soft:   #3a2810;
+  --moss:         #7fe39a;
+  --moss-soft:    #0a2a12;
+  --amber:        #ffa366;
+  --amber-soft:   #3a1d08;
 
-  --focus:        #ffd000;
+  --focus:        #ff8c42;
 
-  --feedback-success-text: #c0ffb0;
-  --feedback-error-text:   #ffb8c0;
-  --feedback-warning-text: #ffe080;
+  --feedback-success-text: #c8ffd6;
+  --feedback-error-text:   #ffc4ca;
+  --feedback-warning-text: #ffd9c2;
   --input-bg:              #0a0a0a;
   --input-bg-focus:        #1a1a1a;
+
+  --glow-1: transparent;
+  --glow-2: transparent;
+  --glow-3: transparent;
+
+  --header-bg:      #000000;
+  --header-border:  4px solid #fe5000;
+  --header-rule:    #ffffff;
+  --header-eyebrow: #ffb38a;
+  --header-title:   #ffffff;
+  --header-em:      #8cc4ff;
+  --header-sub:     #ffffff;
+  --header-focus:   #ff8c42;
 
   --tube-glass-fill:        rgba(100, 100, 100, 0.3);
   --tube-glass-stroke:      #ffffff;
