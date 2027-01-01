@@ -24,7 +24,7 @@ import { KEYS, load, save } from "./storage.js";
 /** The preference that follows the OS light/dark setting. */
 const SYSTEM = "system";
 
-export const THEMES = [
+const THEMES = [
   { key: "light",    label: "Light",              mode: "light" },
   { key: "hc-light", label: "High Contrast",      mode: "light" },
   { key: "dark",     label: "Dark",               mode: "dark"  },

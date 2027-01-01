@@ -9,6 +9,8 @@ test("a correct answer shows the solution and moves focus to it", async ({ app, 
   await expect(page.locator(feedback)).toContainText("Correct!");
   await expect(page.locator("#attemptsText")).toHaveText("solved");
   await expect(page.locator("#solutionHead")).toBeFocused();
+  // Moving focus can cut off the live region, so the heading repeats it.
+  await expect(page.locator("#solutionHead")).toHaveAccessibleDescription(/Correct!/);
 
   await page.getByRole("button", { name: "Try another" }).click();
   await expect(page.locator("#problem-text")).toBeFocused();

@@ -24,6 +24,8 @@ export const test = base.extend({
         }));
         await page.goto("./");
         await expect(page.locator(".plate-cell:not(.spacer)")).toHaveCount(3);
+        // Measure with the real fonts, not the fallbacks shown while loading.
+        await page.evaluate(() => document.fonts.ready);
       },
       problem: () => page.evaluate(async () =>
         (await import(new URL("js/state.js", document.baseURI).href)).state.problem),

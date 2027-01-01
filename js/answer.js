@@ -81,7 +81,9 @@ export function checkAnswer() {
 
 /** The correct answer, marked so updateFeedbackNotation can find it. */
 function answerHTML(target) {
-  return `<span class="math" data-cfu="${target}">${formatNumber(target, state.sciMode)} CFU/mL</span>`;
+  // Rounded first, as in the worked solution, so the two always agree.
+  const rounded = roundToSigFigs(target, 3);
+  return `<span class="math" data-cfu="${rounded}">${formatNumber(rounded, state.sciMode)} CFU/mL</span>`;
 }
 
 /** Rewrite the answer in the current feedback after a notation change. */

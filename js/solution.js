@@ -122,7 +122,7 @@ export function renderSolution(problem) {
   c.innerHTML = `
     <div class="solution" role="region" aria-labelledby="solutionHead">
       <div class="solution-header">
-        <h3 id="solutionHead" tabindex="-1">Worked solution</h3>
+        <h3 id="solutionHead" tabindex="-1" aria-describedby="feedbackContainer">Worked solution</h3>
         <button type="button" class="btn btn-ghost" id="newProblemFromSolution">
           <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8a5 5 0 0 1 8.5-3.5L13 6"/><path d="M13 2v4h-4"/><path d="M13 8a5 5 0 0 1-8.5 3.5L3 10"/><path d="M3 14v-4h4"/></svg>
           Try another
