@@ -5,6 +5,7 @@
 import { state } from "./state.js";
 import { config } from "./config.js";
 import { parseAnswer, formatNumber, roundToSigFigs } from "./format.js";
+import { diagnose, matches } from "./diagnose.js";
 import {
   setAttemptsDots,
   setAllCorrect,
@@ -22,16 +23,24 @@ export function checkAnswer() {
   if (!isFinite(parsed) || parsed <= 0) {
     showFeedback(
       "warning",
-      "Please enter a positive number. You can use commas (e.g., <code>1,500,000</code>) or, in scientific mode, an expression like <code>1.5e6</code>.",
+      "Please enter a positive number, such as <code>1,500,000</code>, <code>1.5e6</code> or <code>1.5 x 10^6</code>. No attempt was used.",
+    );
+    return;
+  }
+
+  // Graded at 3 significant figures, so compare repeats the same way:
+  // 1.5e6 and 1,500,000 are one answer.
+  const answer = roundToSigFigs(parsed, 3);
+  if (state.triedAnswers.includes(answer)) {
+    showFeedback(
+      "warning",
+      "You already tried that answer. Try a different one. No attempt was used.",
     );
     return;
   }
 
   const target = state.problem.originalCfuPerMl;
-  const targetRounded = roundToSigFigs(target, 3);
-  const parsedRounded = roundToSigFigs(parsed, 3);
-  const relErr = Math.abs(parsedRounded - targetRounded) / targetRounded;
-  const correct = relErr <= config.toleranceFraction;
+  const correct = matches(answer, target, config.toleranceFraction);
 
   state.attemptsUsed++;
   setAttemptsDots();
@@ -41,36 +50,52 @@ export function checkAnswer() {
     setAllCorrect();
     showFeedback(
       "success",
-      `<strong>Correct!</strong> The original concentration was <span class="math">${formatNumber(targetRounded, state.sciMode)} CFU/mL</span>.`,
+      `<strong>Correct!</strong> The original concentration was ${answerHTML(target)}.`,
     );
     renderSolution(state.problem);
     finishUI();
     return;
   }
 
+  state.triedAnswers.push(answer);
   const remaining = config.attemptsAllowed - state.attemptsUsed;
   if (remaining > 0) {
+    const hint = diagnose(state.problem, answer, config.toleranceFraction) ??
+      (remaining === 1
+        ? `Be sure you used the <em>countable</em> plate and divided by the volume plated.`
+        : `Check whether you used the right plate and the correct total dilution factor.`);
     showFeedback(
       "error",
-      `<strong>Not quite.</strong> You have <strong>${remaining} attempt${remaining === 1 ? "" : "s"}</strong> left. ` +
-      (remaining === 1
-        ? `Hint: be sure you used the <em>countable</em> plate and divided by the volume plated.`
-        : `Check whether you used the right plate and the correct total dilution factor.`),
+      `<strong>Not quite.</strong> You have <strong>${remaining} attempt${remaining === 1 ? "" : "s"}</strong> left. ${hint}`,
     );
   } else {
     state.finished = true;
     showFeedback(
       "error",
-      `<strong>Out of attempts.</strong> The correct answer was <span class="math">${formatNumber(targetRounded, state.sciMode)} CFU/mL</span>. Walk through the worked solution below.`,
+      `<strong>Out of attempts.</strong> The correct answer was ${answerHTML(target)}. Walk through the worked solution below.`,
     );
     renderSolution(state.problem);
     finishUI();
   }
 }
 
+/** The correct answer, marked so updateFeedbackNotation can find it. */
+function answerHTML(target) {
+  return `<span class="math" data-cfu="${target}">${formatNumber(target, state.sciMode)} CFU/mL</span>`;
+}
+
+/** Rewrite the answer in the current feedback after a notation change. */
+export function updateFeedbackNotation() {
+  document.querySelectorAll("#feedbackContainer [data-cfu]").forEach(el => {
+    el.textContent = `${formatNumber(Number(el.dataset.cfu), state.sciMode)} CFU/mL`;
+  });
+}
+
 function finishUI() {
   document.getElementById("submitBtn").disabled = true;
   document.getElementById("answerInput").disabled = true;
+  // Disabling the focused control drops keyboard focus, so move it on.
+  document.getElementById("solutionHead").focus({ preventScroll: true });
   // Scroll the solution into view. An explicit `behavior: "smooth"`
   // overrides the CSS reduced-motion rule, so check the media query here.
   // Scroll the container itself rather than its first child: template

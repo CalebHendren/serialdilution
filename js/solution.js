@@ -47,19 +47,21 @@ export function renderSolution(problem) {
     return `
       <li class="deriv-step">
         <div class="deriv-pair">
-          <span class="deriv-label">Tube ${i + 1} <span aria-hidden="true">→</span> Tube ${i + 2}</span>
+          <span class="deriv-label">Tube ${i + 1} <span aria-hidden="true">→</span><span class="visually-hidden">to</span> Tube ${i + 2}</span>
         </div>
         <div class="deriv-math">
-          <span class="deriv-frac" aria-label="${formatVol(sv.transfer)} ${sv.unit} transferred over ${formatVol(total)} ${sv.unit} total">
+          <span class="deriv-frac">
             <span class="num">${formatVol(sv.transfer)} ${sv.unit}</span>
+            <span class="visually-hidden">divided by</span>
             <span class="den">${formatVol(sv.transfer)} ${sv.unit} + ${formatVol(sv.diluent)} ${sv.unit}</span>
           </span>
-          <span class="deriv-eq" aria-hidden="true">=</span>
+          <span class="deriv-eq">=</span>
           <span class="deriv-frac">
             <span class="num">${formatVol(sv.transfer)}</span>
+            <span class="visually-hidden">divided by</span>
             <span class="den">${formatVol(total)}</span>
           </span>
-          <span class="deriv-eq" aria-hidden="true">=</span>
+          <span class="deriv-eq">=</span>
           <span class="deriv-result">${factorDisplay}</span>
         </div>
       </li>`;
@@ -73,7 +75,7 @@ export function renderSolution(problem) {
         <span class="dil-tube-tag">Original</span>
       </th>
       <td class="dil-cell stepwise">
-        <span class="dil-dash" aria-label="no dilution applied">—</span>
+        <span class="dil-dash" aria-hidden="true">—</span><span class="visually-hidden">no dilution applied</span>
       </td>
       <td class="dil-cell total">
         <span class="dil-value">1</span>
@@ -86,11 +88,11 @@ export function renderSolution(problem) {
     const totalValue = formatFractionForSolution(t.num, t.den, sci);
     const chain = problem.stepLabels.slice(0, i + 1)
       .map(l => formatStepLabel(l, sci))
-      .join(' <span class="dil-times" aria-hidden="true">×</span> ');
+      .join(' <span class="dil-times">×</span> ');
     const totalCellInner = (i === 0)
       ? `<span class="dil-value">${totalValue}</span>`
       : `<span class="dil-multiplication">${chain}</span>
-         <span class="dil-equals" aria-hidden="true">=</span>
+         <span class="dil-equals">=</span>
          <span class="dil-value">${totalValue}</span>`;
     tubeRows.push(`
       <tr class="dil-row">
@@ -98,7 +100,7 @@ export function renderSolution(problem) {
           <span class="dil-tube-num">Tube ${i + 2}</span>
         </th>
         <td class="dil-cell stepwise">
-          <span class="dil-times-prefix" aria-hidden="true">×</span>
+          <span class="dil-times-prefix">×</span>
           <span class="dil-value">${stepLbl}</span>
         </td>
         <td class="dil-cell total">
@@ -120,7 +122,7 @@ export function renderSolution(problem) {
   c.innerHTML = `
     <div class="solution" role="region" aria-labelledby="solutionHead">
       <div class="solution-header">
-        <h3 id="solutionHead">Worked solution</h3>
+        <h3 id="solutionHead" tabindex="-1">Worked solution</h3>
         <button type="button" class="btn btn-ghost" id="newProblemFromSolution">
           <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8a5 5 0 0 1 8.5-3.5L13 6"/><path d="M13 2v4h-4"/><path d="M13 8a5 5 0 0 1-8.5 3.5L3 10"/><path d="M3 14v-4h4"/></svg>
           Try another
@@ -151,7 +153,7 @@ export function renderSolution(problem) {
             <table class="dil-table" aria-label="Stepwise and total dilution at each tube">
               <thead>
                 <tr>
-                  <th scope="col" class="dil-colhead"></th>
+                  <th scope="col" class="dil-colhead"><span class="visually-hidden">Tube</span></th>
                   <th scope="col" class="dil-colhead">Stepwise dilution</th>
                   <th scope="col" class="dil-colhead">Total dilution</th>
                 </tr>
@@ -188,6 +190,7 @@ export function renderSolution(problem) {
         <div class="step-title">Solve</div>
         <div class="step-body">
           <span class="math">CFU/mL = ${formatPlainNumber(colonies * reciprocal, sci)} / ${vol}</span><br>
+          Rounded to 3 significant figures:
           <span class="math">CFU/mL = ${fmt(displayResult)}</span>
         </div>
       </div>
@@ -196,7 +199,11 @@ export function renderSolution(problem) {
 
   const tryAnotherBtn = document.getElementById("newProblemFromSolution");
   if (tryAnotherBtn) {
-    tryAnotherBtn.addEventListener("click", newProblem);
+    tryAnotherBtn.addEventListener("click", () => {
+      newProblem();
+      // The clicked button is gone now; take focus to the new problem.
+      document.getElementById("problem-text").focus();
+    });
   }
 }
 

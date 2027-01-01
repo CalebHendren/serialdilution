@@ -1,26 +1,30 @@
 /**
  * Problem generation. Builds a complete serial-dilution problem with:
- *   - 3 step dilution factors (clean log series 75% of the time, mixed otherwise)
+ *   - 3 step dilution factors (a clean log series or a mixed one, per
+ *     config.cleanLogProbability)
  *   - cumulative dilution per tube
  *   - exactly one countable plate (rejection-samples until satisfied)
  *   - realistic transfer/diluent volume pairs that exactly satisfy each factor
  */
 
-import { config, MIN_COUNTABLE, MAX_COUNTABLE } from "./config.js";
+import { config as appConfig, CLEAN_LABELS } from "./config.js";
 import { pickWeighted, pickRandom, randInt } from "./utils.js";
 
 const MAX_TRIES = 500;
 
 /**
  * Return a problem with exactly one countable plate. Candidates that fail
- * are discarded. With the default config almost every candidate passes;
- * the try limit only guards against an instructor config that can never
+ * are discarded and redrawn; the try limit guards against an instructor config that can never
  * produce a valid problem (then the last candidate is used).
  */
-export function generateProblem() {
+export function generateProblem(config = appConfig) {
+  // Decide the kind once, outside the retry loop. Mixed candidates are
+  // rejected more often than clean ones, so deciding again on each retry
+  // would make clean problems more common than the config asks for.
+  const cleanLog = Math.random() < config.cleanLogProbability;
   let p;
   for (let i = 0; i < MAX_TRIES; i++) {
-    p = generateCandidate();
+    p = generateCandidate(config, cleanLog);
     if (p.valid) break;
   }
   if (!p.valid) {
@@ -30,28 +34,28 @@ export function generateProblem() {
   return p;
 }
 
-function generateCandidate() {
-  const cleanLog = Math.random() < config.cleanLogProbability;
-  const stepFactors = [];
-  const stepLabels = [];
+/** True if every step is 1/10 or 1/100. */
+export function isCleanSeries(labels) {
+  return labels.every(l => CLEAN_LABELS.includes(l));
+}
 
-  if (cleanLog) {
-    for (let i = 0; i < 3; i++) {
-      if (Math.random() < 0.5) {
-        stepFactors.push(1 / 10);
-        stepLabels.push("1/10");
-      } else {
-        stepFactors.push(1 / 100);
-        stepLabels.push("1/100");
-      }
+function generateCandidate(config, cleanLog) {
+  const [minCountable, maxCountable] = config.countableRange;
+
+  const pickStep = cleanLog
+    ? () => {
+      const label = pickRandom(CLEAN_LABELS);
+      return { label, factor: label === "1/10" ? 1 / 10 : 1 / 100 };
     }
-  } else {
-    for (let i = 0; i < 3; i++) {
-      const pick = pickWeighted(config.factorPool);
-      stepFactors.push(pick.factor);
-      stepLabels.push(pick.label);
-    }
-  }
+    : () => pickWeighted(config.factorPool);
+  const steps = [pickStep(), pickStep(), pickStep()];
+  const stepFactors = steps.map(s => s.factor);
+  const stepLabels = steps.map(s => s.label);
+
+  // The mixed pool includes 1/10 and 1/100, so a mixed draw can come out
+  // clean. Reject that unless the pool holds nothing else.
+  const wrongKind = !cleanLog && isCleanSeries(stepLabels) &&
+    !isCleanSeries(config.factorPool.map(f => f.label));
 
   const cumulative = [1];
   for (let i = 0; i < 3; i++) {
@@ -61,7 +65,7 @@ function generateCandidate() {
   const countableTubeIdx = randInt(1, 3);
   const sharedVolume = pickWeighted(config.volumePool).value;
   const plateVolumes = [sharedVolume, sharedVolume, sharedVolume];
-  const countableCount = randInt(MIN_COUNTABLE, MAX_COUNTABLE);
+  const countableCount = randInt(minCountable, maxCountable);
 
   // Derive the answer from the integer colony count on the countable
   // plate. Do NOT round it here: the counts below are computed from this
@@ -85,10 +89,10 @@ function generateCandidate() {
   counts = counts.map(c => Math.round(c));
 
   const countablePlateIndices = counts
-    .map((c, i) => (c >= MIN_COUNTABLE && c <= MAX_COUNTABLE) ? i : -1)
+    .map((c, i) => (c >= minCountable && c <= maxCountable) ? i : -1)
     .filter(i => i !== -1);
 
-  const valid = countablePlateIndices.length === 1 &&
+  const valid = !wrongKind && countablePlateIndices.length === 1 &&
     countablePlateIndices[0] === countableTubeIdx - 1;
 
   const stepUnit = pickWeighted(config.unitPool).value;

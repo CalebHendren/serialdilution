@@ -45,22 +45,33 @@ const SUPERSCRIPT_DIGITS = {
   "⁺": "+", "⁻": "-",
 };
 
+// 1500000 · 1,500,000 · 1 500 000 · 1.5 · .5 — separators only where
+// thousands separators belong, so "1,5" is rejected instead of read as 15.
+const MANTISSA = String.raw`[+-]?(?:\d{1,3}(?:,\d{3})+(?:\.\d*)?|\d{1,3}(?: \d{3})+(?:\.\d*)?|\d+(?:\.\d*)?|\.\d+)`;
+const EXPONENT = String.raw`\(?([+-]?\d+)\)?`;
+const PLAIN = new RegExp(`^(${MANTISSA})(?: ?e ?${EXPONENT})?$`, "i");
+const TIMES_TEN = new RegExp(`^(?:(${MANTISSA}) ?[×x*·⋅•] ?)?10 ?(?:\\^|\\*\\*) ?${EXPONENT}$`, "i");
+
 /**
- * Parse a user-entered answer. Accepts: plain "1200000", "1,200,000",
- * "1.2e6", "1.2 × 10^6", "1.2 x 10^6", "1.2*10^6", "1.2 × 10⁶" (the form
- * the app itself displays), and an optional trailing "CFU/mL". Sci forms
- * work even when sci mode is off.
+ * Parse a user-entered answer. Accepts "1200000", "1,200,000", "1.2e6",
+ * "1.2 × 10^6" (also with x, * or ·, and with ** for ^), "10^6",
+ * "1.2 × 10⁶" (the form the app itself displays), and an optional
+ * trailing "CFU" or "CFU/mL". Sci forms work even when sci mode is off.
+ * Returns NaN for anything else.
  */
 export function parseAnswer(raw) {
   if (typeof raw !== "string") return NaN;
-  let s = raw.trim();
-  if (!s) return NaN;
-  s = s.replace(/\s*cfu\s*\/\s*ml\s*$/i, "");
-  s = s.replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻]/g, c => SUPERSCRIPT_DIGITS[c]);
-  s = s.replace(/,/g, "").replace(/\s+/g, "");
-  s = s.replace(/×10\^?/gi, "e").replace(/x10\^?/gi, "e").replace(/\*10\^?/gi, "e");
-  s = s.replace(/E/g, "e");
-  return Number(s);
+  const s = raw
+    .replace(/\s+/g, " ")
+    .replace(/−/g, "-")
+    .replace(/ ?cfu(?: ?(?:\/|per) ?ml)? ?$/i, "")
+    .replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻]+/g,
+      run => "^" + [...run].map(c => SUPERSCRIPT_DIGITS[c]).join(""))
+    .trim();
+  const m = TIMES_TEN.exec(s) ?? PLAIN.exec(s);
+  if (!m) return NaN;
+  const mantissa = (m[1] ?? "1").replace(/[, ]/g, "");
+  return Number(`${mantissa}e${m[2] ?? 0}`);
 }
 
 /**
@@ -120,13 +131,12 @@ export function formatFractionForSolution(num, den, sci) {
 }
 
 /**
- * Format a plain number, sci-mode aware. Small integers (<1000) stay
- * plain; larger values use scientific notation when sci mode is on.
+ * Format an intermediate value in the worked solution. Unlike
+ * formatNumber it does not round to 3 significant figures, so each line
+ * follows from the one above. In sci mode, values under 1,000 stay plain.
  */
 export function formatPlainNumber(n, sci) {
-  if (!sci) return n.toLocaleString("en-US");
-  const isInteger = Math.abs(n - Math.round(n)) < 1e-9;
-  const r = Math.round(n);
-  if (isInteger && r < 1000) return r.toLocaleString("en-US");
-  return formatNumber(n, true);
+  if (!sci || Math.abs(n) < 1000) return n.toLocaleString("en-US");
+  const [mantissa, exponent] = n.toExponential(7).split("e");
+  return `${parseFloat(mantissa)} × 10${toSuperscript(parseInt(exponent, 10))}`;
 }

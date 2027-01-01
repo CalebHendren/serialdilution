@@ -5,17 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="An interactive practice tool for microbiology students learning to calculate the original concentration in CFU/mL from serial dilution plate counts.">
   <title>Serial Dilution Practice</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter+Tight:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
 
   <script>
     /* Pre-paint theme apply: avoid a flash of the default theme when the
        student has previously chosen a different one. Reads localStorage
        directly. The storage keys must match js/storage.js and the theme
        keys must match js/theme.js. config.js is not read here, so a
-       non-default config.defaultTheme / defaultColorMode can show one
-       short flash on a first visit only. */
+       non-default config.defaultTheme / defaultColorMode can show a
+       short flash until the student picks a theme. A saved "system" is
+       not in `modes`, so it falls through to the OS preference. */
     (function () {
       try {
         var modes  = { "light": "light", "hc-light": "light", "dark": "dark", "hc-dark": "dark" };
@@ -38,6 +36,7 @@
     })();
   </script>
 
+  <link rel="stylesheet" href="styles/fonts.css">
   <link rel="stylesheet" href="styles/tokens.css">
   <link rel="stylesheet" href="styles/themes.css">
   <link rel="stylesheet" href="styles/base.css">
@@ -63,7 +62,7 @@
       <p class="subtitle">Interpret the plate counts and work backward through the dilution series to find the original concentration in CFU/mL.</p>
       <p id="courseTag" class="course-tag" hidden></p>
 
-      <div class="toolbar" role="toolbar" aria-label="Practice controls">
+      <div class="toolbar" role="group" aria-label="Practice controls">
         <label class="toggle" id="sciToggle">
           <input type="checkbox" id="sciCheckbox" aria-describedby="sciHelp">
           <span class="toggle-track" aria-hidden="true"></span>
@@ -75,7 +74,7 @@
           <label for="themeSelect">Theme</label>
           <select id="themeSelect" class="theme-select" aria-describedby="themeHelp"></select>
         </span>
-        <span id="themeHelp" class="visually-hidden">Choose Light, High Contrast, Dark, or Dark High Contrast. The two high-contrast themes meet WCAG 2.1 AAA. Preference is saved.</span>
+        <span id="themeHelp" class="visually-hidden">Choose System to follow your device, or Light, High Contrast, Dark, or Dark High Contrast. The two high-contrast themes meet WCAG 2.1 AAA. Preference is saved.</span>
 
         <button type="button" class="mode-toggle" id="modeToggleBtn">
           <svg class="icon-light" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
@@ -100,15 +99,15 @@
       <p class="card-lede">A bacterial sample was serially diluted across the tubes shown below, and a measured volume from each dilution was plated.</p>
 
       <div class="problem-box">
-        <p id="problem-text"><span class="pill">Problem</span> <span id="problemBody">Loading…</span></p>
+        <p id="problem-text" tabindex="-1"><span class="pill">Problem</span> <span id="problemBody">Loading…</span></p>
       </div>
 
-      <div class="tubes-section" aria-labelledby="tubesHeading">
+      <div class="tubes-section" role="group" aria-labelledby="tubesHeading">
         <h3 class="visually-hidden" id="tubesHeading">Dilution series tubes</h3>
         <div class="tubes-row" id="tubesRow"></div>
       </div>
 
-      <div class="plates-section" aria-labelledby="platesHeading">
+      <div class="plates-section" role="group" aria-labelledby="platesHeading">
         <h3 class="visually-hidden" id="platesHeading">Plate counts</h3>
         <div class="plates-row" id="platesRow"></div>
       </div>
@@ -136,7 +135,7 @@
               >
               <span class="answer-input-suffix" aria-hidden="true">CFU/mL</span>
             </div>
-            <span class="input-help" id="answerHelp">Standard mode: enter a whole number (commas optional). Scientific mode: enter like <code>1.2e6</code> or <code>1.2 x 10^6</code>.</span>
+            <span class="input-help" id="answerHelp">Give 3 significant figures. Enter a number like <code>1,230,000</code>, <code>1.23e6</code> or <code>1.23 x 10^6</code>.</span>
           </div>
         </div>
 
@@ -144,16 +143,16 @@
           <button type="button" class="btn btn-primary" id="submitBtn">Submit answer</button>
           <button type="button" class="btn btn-ghost" id="calculatorBtn">Show calculator</button>
           <button type="button" class="btn btn-ghost" id="equationBtn">Show equation</button>
-          <div class="attempts" aria-live="polite">
-            <span>Attempts:</span>
-            <span class="attempts-dots" id="attemptsDots" role="img" aria-label="attempts remaining"></span>
+          <div class="attempts">
+            <span>Attempts: <span id="attemptsText"></span></span>
+            <span class="attempts-dots" id="attemptsDots" aria-hidden="true"></span>
           </div>
         </div>
 
         <div id="calculatorContainer" hidden></div>
         <div id="equationContainer" hidden></div>
         <div id="feedbackContainer" aria-live="polite" aria-atomic="true"></div>
-        <div id="solutionContainer" aria-live="polite"></div>
+        <div id="solutionContainer"></div>
       </div>
     </section>
   </main>

@@ -32,10 +32,17 @@
     margin: 0;
     max-width: 240px;
     box-shadow: var(--shadow-2);
+    max-height: calc(100vh - 6rem);
+    overflow-y: auto;
   }
   body.calc-shown {
     padding-right: calc(240px + 3rem);
   }
+}
+/* Short windows: start higher up, and scroll if it still doesn't fit. */
+@media (min-width: 721px) and (max-height: 540px) {
+  #calculatorContainer:not([hidden]) { top: 1rem; }
+  .calculator { max-height: calc(100vh - 2rem); }
 }
 /* Mobile: in-flow, with a top margin to separate from the buttons above. */
 @media (max-width: 720px) {

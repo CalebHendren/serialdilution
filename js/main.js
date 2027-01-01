@@ -7,11 +7,11 @@ import { state } from "./state.js";
 import { config } from "./config.js";
 import { loadSciMode, saveSciMode } from "./storage.js";
 import { newProblem } from "./lifecycle.js";
-import { checkAnswer } from "./answer.js";
+import { checkAnswer, updateFeedbackNotation } from "./answer.js";
 import { renderSolution } from "./solution.js";
 import { renderEquation, clearEquation } from "./equation.js";
 import { renderCalculator, clearCalculator } from "./calculator.js";
-import { initTheme, setTheme, toggleMode, THEMES } from "./theme.js";
+import { initTheme, setTheme, toggleMode, THEME_OPTIONS } from "./theme.js";
 
 function applyBranding() {
   if (config.appTitle && config.appTitle !== "Serial Dilution Practice") {
@@ -35,7 +35,7 @@ function buildThemeSelect() {
   const select = document.getElementById("themeSelect");
   if (!select) return;
 
-  for (const t of THEMES) {
+  for (const t of THEME_OPTIONS) {
     const opt = document.createElement("option");
     opt.value = t.key;
     opt.textContent = t.label;
@@ -43,9 +43,9 @@ function buildThemeSelect() {
   }
 }
 
-function syncToolbarToTheme({ theme, mode }) {
+function syncToolbarToTheme({ preference, mode }) {
   const select = document.getElementById("themeSelect");
-  if (select && select.value !== theme) select.value = theme;
+  if (select && select.value !== preference) select.value = preference;
 
   // The button names the action ("Dark" while in light mode). The
   // accessible name contains the visible word (WCAG 2.5.3 Label in Name).
@@ -61,8 +61,7 @@ function init() {
   applyBranding();
   buildThemeSelect();
 
-  const initial = initTheme(syncToolbarToTheme);
-  syncToolbarToTheme(initial);
+  initTheme(syncToolbarToTheme);
 
   state.sciMode = loadSciMode();
 
@@ -77,6 +76,7 @@ function init() {
     sciToggleEl.classList.toggle("on", state.sciMode);
     if (state.problem && state.finished) {
       renderSolution(state.problem);
+      updateFeedbackNotation();
     }
     document.getElementById("answerInput").placeholder =
       state.sciMode ? "e.g., 1.5e6" : "e.g., 1,500,000";

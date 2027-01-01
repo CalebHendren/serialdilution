@@ -161,7 +161,7 @@ h1 em {
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
-  padding: 0.35rem 0.6rem 0.35rem 0.85rem;
+  padding: 0 0.6rem 0 0.85rem;
   background: var(--paper);
   border: 2px solid var(--rule);
   border-radius: var(--radius-sm);
@@ -180,7 +180,9 @@ h1 em {
   color: var(--ink);
   background: transparent;
   border: 0;
-  padding: 0.25rem 0.25rem 0.25rem 0;
+  padding: 0 0.25rem 0 0;
+  min-height: var(--touch-target);
+  margin-block: -2px;   /* sit over the wrapper's border: 44px in all */
   cursor: pointer;
 }
 .theme-select:focus-visible {

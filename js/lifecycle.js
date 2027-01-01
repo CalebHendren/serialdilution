@@ -19,6 +19,7 @@ import { calcClear } from "./calculator.js";
 export function newProblem() {
   state.problem = generateProblem();
   state.attemptsUsed = 0;
+  state.triedAnswers = [];
   state.finished = false;
 
   document.getElementById("answerInput").value = "";

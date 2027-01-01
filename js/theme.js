@@ -1,12 +1,12 @@
 /**
  * Theme + color-mode controller.
  *
- * Two concepts:
+ * Three concepts:
+ *   - `preference` → what the student picked: a theme key, or "system" to
+ *                    follow the OS. Shown in the picker and saved.
  *   - `theme`      → one of the four named themes (see THEMES).
  *                    Drives [data-theme] on <html> and the look of the page.
- *   - `colorMode`  → "light" | "dark" | "system". When "system" we resolve
- *                    via prefers-color-scheme and continue listening for
- *                    changes. The resolved value is written to
+ *   - `colorMode`  → "light" | "dark", from the theme. Written to
  *                    [data-color-mode] on <html> so browser-native widgets
  *                    (scrollbars, native form controls) match.
  *
@@ -20,6 +20,9 @@
 
 import { config } from "./config.js";
 import { KEYS, load, save } from "./storage.js";
+
+/** The preference that follows the OS light/dark setting. */
+const SYSTEM = "system";
 
 export const THEMES = [
   { key: "light",    label: "Light",              mode: "light" },
@@ -45,6 +48,9 @@ const LEGACY_THEMES = {
 };
 
 const THEME_KEYS = new Set(THEMES.map(t => t.key));
+
+/** Picker entries: every theme, plus "follow the OS". */
+export const THEME_OPTIONS = [{ key: SYSTEM, label: "System" }, ...THEMES];
 
 /** Return a valid theme key for `key`, or null. */
 function normalizeTheme(key) {
@@ -72,103 +78,79 @@ function defaultThemeForMode(mode) {
 }
 
 /**
- * Compute the theme + mode to apply on first load.
- * Honors any saved values; otherwise falls back to config defaults.
+ * The preference to start with: the saved one, else the config default.
  */
-function resolveInitial() {
-  const savedTheme = normalizeTheme(load(KEYS.theme));
-  if (savedTheme) {
-    return { theme: savedTheme, mode: modeOf(savedTheme), source: "saved" };
-  }
+function initialPreference() {
+  const saved = load(KEYS.theme);
+  if (saved === SYSTEM) return SYSTEM;
+  const savedTheme = normalizeTheme(saved);
+  if (savedTheme) return savedTheme;
 
   const savedMode = load(KEYS.colorMode);
-  const desired = (savedMode === "light" || savedMode === "dark")
+  const mode = (savedMode === "light" || savedMode === "dark")
     ? savedMode
-    : (config.defaultColorMode || "system");
-  const resolvedMode = desired === "light" || desired === "dark"
-    ? desired
-    : resolveSystemMode();
-  return {
-    theme: defaultThemeForMode(resolvedMode),
-    mode: resolvedMode,
-    source: desired === "system" ? "system" : "config",
-  };
+    : config.defaultColorMode;
+  return mode === SYSTEM ? SYSTEM : defaultThemeForMode(mode);
 }
 
+let preference = SYSTEM;
 let currentTheme = null;
-let currentMode = null;
 let onChangeCb = null;
 
-function applyToDOM(theme, mode) {
+/** Resolve the preference, paint it, and tell the toolbar. */
+function apply() {
+  currentTheme = preference === SYSTEM
+    ? defaultThemeForMode(resolveSystemMode())
+    : preference;
+  const mode = modeOf(currentTheme);
   const root = document.documentElement;
-  root.setAttribute("data-theme", theme);
+  root.setAttribute("data-theme", currentTheme);
   root.setAttribute("data-color-mode", mode);
+  if (onChangeCb) onChangeCb({ preference, theme: currentTheme, mode });
 }
 
-function announce(theme) {
+function announce() {
   const announcer = document.getElementById("themeAnnouncer");
-  if (announcer) {
-    const label = THEMES.find(t => t.key === theme)?.label ?? theme;
-    announcer.textContent = `Theme: ${label}`;
-  }
+  if (!announcer) return;
+  const label = THEMES.find(t => t.key === currentTheme).label;
+  announcer.textContent = preference === SYSTEM
+    ? `Theme: System, now ${label}`
+    : `Theme: ${label}`;
 }
 
-export function setTheme(themeKey, { announce: shouldAnnounce = true } = {}) {
-  const key = normalizeTheme(themeKey);
-  if (!key) return;
-  currentTheme = key;
-  currentMode = modeOf(key);
-  applyToDOM(currentTheme, currentMode);
-  save(KEYS.theme, currentTheme);
-  save(KEYS.colorMode, currentMode);
-  if (shouldAnnounce) announce(currentTheme);
-  if (onChangeCb) onChangeCb({ theme: currentTheme, mode: currentMode });
+/** Apply and save a theme key or "system". */
+export function setTheme(key) {
+  const next = key === SYSTEM ? SYSTEM : normalizeTheme(key);
+  if (!next) return;
+  preference = next;
+  apply();
+  // Both keys are saved because the pre-paint script reads both.
+  save(KEYS.theme, preference);
+  save(KEYS.colorMode, preference === SYSTEM ? SYSTEM : modeOf(preference));
+  announce();
 }
 
 export function toggleMode() {
-  setTheme(PAIRS[currentTheme] ?? defaultThemeForMode(currentMode === "dark" ? "light" : "dark"));
+  setTheme(PAIRS[currentTheme]);
 }
 
-export function getCurrentTheme() { return currentTheme; }
-export function getCurrentMode()  { return currentMode; }
-
 /**
- * Initialize theme system. Must be called once on startup.
- * `onChange` receives `{ theme, mode }` whenever the theme changes
- * (used to keep the toolbar's select/toggle in sync).
+ * Initialize the theme system. Must be called once on startup.
+ * `onChange` receives `{ preference, theme, mode }` now and whenever the
+ * theme changes (used to keep the toolbar's select/toggle in sync).
  */
 export function initTheme(onChange) {
-  onChangeCb = onChange || null;
-  const { theme, mode, source } = resolveInitial();
-  currentTheme = theme;
-  currentMode = mode;
-  applyToDOM(theme, mode);
+  onChangeCb = onChange;
+  preference = initialPreference();
+  apply();
 
   // Rewrite a legacy saved key so the pre-paint script sees a current one.
   const saved = load(KEYS.theme);
-  if (saved && saved !== theme && source === "saved") save(KEYS.theme, theme);
+  if (saved && saved !== preference) save(KEYS.theme, preference);
 
-  // If we're following the system pref (no saved choice yet), keep
-  // listening so a mid-session OS change flips the page.
-  if (source === "system") {
-    const mq = window.matchMedia("(prefers-color-scheme: dark)");
-    const handler = (e) => {
-      // Stop following the OS once the student has picked a theme.
-      if (load(KEYS.theme)) {
-        if (mq.removeEventListener) mq.removeEventListener("change", handler);
-        else if (mq.removeListener) mq.removeListener(handler);
-        return;
-      }
-      const newMode = e.matches ? "dark" : "light";
-      const newTheme = defaultThemeForMode(newMode);
-      currentTheme = newTheme;
-      currentMode = newMode;
-      applyToDOM(newTheme, newMode);
-      if (onChangeCb) onChangeCb({ theme: newTheme, mode: newMode });
-    };
-    if (mq.addEventListener) mq.addEventListener("change", handler);
-    else if (mq.addListener) mq.addListener(handler); // older Safari
-  }
-
-  return { theme, mode };
+  // Follow mid-session OS changes for as long as the preference is System.
+  const mq = window.matchMedia("(prefers-color-scheme: dark)");
+  const onSystemChange = () => { if (preference === SYSTEM) apply(); };
+  if (mq.addEventListener) mq.addEventListener("change", onSystemChange);
+  else mq.addListener(onSystemChange); // older Safari
 }

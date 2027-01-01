@@ -4,6 +4,7 @@
 
 .plates-section {
   margin-bottom: 2rem;
+  container-type: inline-size;   /* see .tubes-section */
 }
 .plates-row {
   display: grid;
@@ -53,14 +54,12 @@
   color: var(--teal-deep);
 }
 
-/* Connecting line from tube to plate (decorative) */
-.tube-to-plate {
-  position: absolute;
-  bottom: -1rem;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 1px;
-  height: 1rem;
-  background: var(--rule);
-  pointer-events: none;
+@container (max-width: 640px) {
+  .plate-info { font-size: 0.78rem; }
+  .plate-info strong { font-size: 0.92rem; }
+}
+
+@container (max-width: 440px) {
+  .plate-info { font-size: 0.7rem; }
+  .plate-info strong { font-size: 0.72rem; }
 }

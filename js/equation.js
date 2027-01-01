@@ -14,6 +14,7 @@ export function renderEquation() {
         &nbsp;=&nbsp;
         <span class="eq-fraction">
           <span class="num">colonies on countable plate × (1 / total dilution)</span>
+          <span class="visually-hidden">divided by</span>
           <span class="den">volume plated (mL)</span>
         </span>
       </div>

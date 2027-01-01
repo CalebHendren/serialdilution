@@ -4,9 +4,10 @@
  * Edit the values below to tune the app for your course.
  *
  * No build step is required — save this file, reload the browser, and the
- * app picks up the new settings. Anything you leave undefined falls back
- * to the in-app defaults (see js/config.js), so it's safe to remove keys
- * you don't care about.
+ * app picks up the new settings. Anything you leave out falls back to the
+ * in-app defaults (see js/config.js), so it's safe to remove keys you
+ * don't care about. A value the app can't use is replaced by its default,
+ * with a warning in the browser console (F12).
  *
  * The theme keys are:
  *   "light"     Light (Chattanooga State)
@@ -33,10 +34,14 @@ export default {
   // 0.02 = ±2%. Bump to 0.05 for early-semester forgiveness.
   toleranceFraction: 0.02,
 
-  // The "countable" colony range on a plate. Plates outside this are
-  // labeled TFTC (too few) or TNTC (too many) — students must identify
-  // the countable plate themselves.
+  // The "countable" colony range on a plate.
   countableRange: [30, 300],
+
+  // false: plates outside the countable range are labeled TFTC (too few
+  //        to count) or TNTC (too numerous to count), as in a real lab.
+  // true:  every plate shows its exact colony count, so students must
+  //        pick out the countable plate from the numbers.
+  showExactCounts: false,
 
   // ============================================================
   // Problem generation
@@ -45,51 +50,37 @@ export default {
   // log-decade series). The rest use the mixed factorPool below.
   cleanLogProbability: 0.75,
 
-  // Dilution factors used when a problem goes "mixed". Higher weight =
-  // appears more often. The exact `factor` value must match the `label`
-  // (label is what students see).
-  factorPool: [
-    { factor: 1 / 10,  label: "1/10",  weight: 40 },
-    { factor: 1 / 100, label: "1/100", weight: 25 },
-    { factor: 1 / 5,   label: "1/5",   weight: 18 },
-    { factor: 1 / 2,   label: "1/2",   weight: 15 },
-    { factor: 2 / 3,   label: "2/3",   weight: 6  },
-  ],
+  // ---- Optional pools ----
+  // These have built-in defaults (listed in js/config.js). To change one,
+  // remove the "//" in front of its lines and edit the values. Higher
+  // weight = appears more often.
 
-  // Plated volumes (mL) and how often each is chosen.
-  // 0.1 and 0.5 mL are typical spread-plate volumes; 1.0 mL is rarer.
-  volumePool: [
-    { value: 0.1, weight: 50 },
-    { value: 0.5, weight: 45 },
-    { value: 1.0, weight: 5  },
-  ],
+  // Dilution factors used when a problem goes "mixed".
+  // factorPool: [
+  //   { label: "1/10", weight: 40 },
+  //   { label: "1/5",  weight: 20 },
+  //   { label: "1/4",  weight: 10 },
+  // ],
 
-  // The unit used across all three dilution steps in a problem (µL or mL).
-  // All steps share one unit per problem so the numbers are consistent.
-  unitPool: [
-    { value: "µL", weight: 60 },
-    { value: "mL", weight: 40 },
-  ],
+  // Plated volumes in mL.
+  // volumePool: [
+  //   { value: 0.1, weight: 50 },
+  //   { value: 0.5, weight: 50 },
+  // ],
 
-  // For each dilution factor, the realistic [transfer, diluent] volume
-  // pairs that satisfy transfer / (transfer + diluent) = factor.
-  // Keep the units consistent within each block.
-  stepVolumes: {
-    "µL": {
-      "1/10":  [[100, 900], [10, 90], [200, 1800], [50, 450]],
-      "1/100": [[10, 990], [100, 9900]],
-      "1/5":   [[100, 400], [200, 800], [50, 200]],
-      "1/2":   [[500, 500], [100, 100], [200, 200], [1000, 1000]],
-      "2/3":   [[200, 100], [400, 200], [1000, 500]],
-    },
-    "mL": {
-      "1/10":  [[1, 9], [0.5, 4.5], [2, 18]],
-      "1/100": [[0.1, 9.9], [1, 99]],
-      "1/5":   [[1, 4], [2, 8]],
-      "1/2":   [[1, 1], [0.5, 0.5], [2, 2]],
-      "2/3":   [[2, 1], [1, 0.5]],
-    },
-  },
+  // The unit used for all three dilution steps in a problem.
+  // unitPool: [
+  //   { value: "µL", weight: 60 },
+  //   { value: "mL", weight: 40 },
+  // ],
+
+  // [transfer, diluent] volume pairs for a factor, where
+  // transfer / (transfer + diluent) = factor. List only the factors you
+  // want to change. A factor with no pairs gets one made up for it.
+  // stepVolumes: {
+  //   "µL": { "1/4": [[100, 300], [250, 750]] },
+  //   "mL": { "1/4": [[1, 3]] },
+  // },
 
   // ============================================================
   // Appearance defaults

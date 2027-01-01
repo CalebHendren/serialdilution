@@ -4,7 +4,7 @@
  */
 
 import { state } from "./state.js";
-import { config } from "./config.js";
+import { config, MIN_COUNTABLE, MAX_COUNTABLE } from "./config.js";
 import { tubeSVG, arrowSVG, plateSVG } from "./svg.js";
 import { formatVol } from "./format.js";
 
@@ -83,6 +83,17 @@ export function renderTubes(problem) {
   }
 }
 
+/** The count as a student would record it in the lab. */
+function countLabelHTML(count) {
+  const abbreviated = (abbr, meaning) =>
+    `<span aria-hidden="true">${abbr}</span><span class="visually-hidden">${meaning}</span>`;
+  if (!config.showExactCounts) {
+    if (count < MIN_COUNTABLE) return abbreviated("TFTC", "Too few to count");
+    if (count > MAX_COUNTABLE) return abbreviated("TNTC", "Too numerous to count");
+  }
+  return `${count.toLocaleString("en-US")} ${count === 1 ? "colony" : "colonies"}`;
+}
+
 export function renderPlates(problem) {
   const row = document.getElementById("platesRow");
   row.innerHTML = "";
@@ -104,7 +115,6 @@ export function renderPlates(problem) {
 
     const count = problem.counts[i];
     const vol = problem.plateVolumes[i];
-    const countLabel = `${count.toLocaleString("en-US")} colonies`;
     // The visible text gives the count and volume; the group name adds
     // which tube the plate came from (shown only by layout).
     cell.setAttribute("role", "group");
@@ -113,7 +123,7 @@ export function renderPlates(problem) {
     cell.innerHTML = `
       ${plateSVG(count, i)}
       <div class="plate-info">
-        <strong>${countLabel}</strong>
+        <strong>${countLabelHTML(count)}</strong>
         <span class="vol">${vol} mL plated</span>
       </div>
     `;
@@ -123,10 +133,13 @@ export function renderPlates(problem) {
 
 export function renderProblemText() {
   const el = document.getElementById("problemBody");
+  const legend = config.showExactCounts ? "" :
+    `Plates outside the countable range are marked <strong>TNTC</strong> (too numerous to count) or <strong>TFTC</strong> (too few to count). `;
   el.innerHTML =
     `A bacterial sample in <strong>Tube 1</strong> was serially diluted into <strong>Tubes 2 – 4</strong>. ` +
     `For each step, the labeled <em>transfer volume</em> was moved from one tube into the <em>diluent</em> already present in the next tube. ` +
     `A measured volume from each dilution was then spread onto an agar plate. After incubation, you obtain the colony counts shown below. ` +
+    legend +
     `<strong>What was the original concentration in CFU/mL in Tube 1?</strong>`;
 }
 
@@ -147,11 +160,8 @@ export function setAttemptsDots() {
     dot.classList.remove("used", "correct");
     if (i < state.attemptsUsed) dot.classList.add("used");
   });
-  const remaining = total - state.attemptsUsed;
-  container.setAttribute(
-    "aria-label",
-    `${remaining} attempt${remaining === 1 ? "" : "s"} remaining`,
-  );
+  document.getElementById("attemptsText").textContent =
+    `${total - state.attemptsUsed} of ${total} left`;
 }
 
 export function setAllCorrect() {
@@ -160,8 +170,7 @@ export function setAllCorrect() {
     dot.classList.remove("used");
     dot.classList.add("correct");
   });
-  document.getElementById("attemptsDots")
-    .setAttribute("aria-label", "Correct answer submitted.");
+  document.getElementById("attemptsText").textContent = "solved";
 }
 
 export function clearFeedback() {
@@ -175,5 +184,5 @@ export function showFeedback(type, message) {
     : type === "error"
     ? `<svg class="feedback-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15 9 L9 15 M9 9 L15 15"/></svg>`
     : `<svg class="feedback-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 L22 20 H2 Z"/><path d="M12 10 V14 M12 17 V17.01"/></svg>`;
-  c.innerHTML = `<div class="feedback ${type}" role="alert">${iconHTML}<div>${message}</div></div>`;
+  c.innerHTML = `<div class="feedback ${type}">${iconHTML}<div>${message}</div></div>`;
 }
